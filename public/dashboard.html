@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Responder Dashboard</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="navbar-container">
+      <a href="/" class="navbar-brand">Anonymous Q&A</a>
+      <button class="navbar-toggle" id="navbarToggle">
+        <span></span><span></span><span></span>
+      </button>
+      <div class="navbar-links" id="navbarLinks">
+        <a href="/">Home</a>
+        <a href="/asker/login">Asker Login</a>
+        <a href="/asker/signup">Asker Sign Up</a>
+        <a href="/responder/queue">Responder Queue</a>
+        <button class="btn-danger" id="navLogoutBtn" style="display:none;">Log Out</button>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container">
+    <div class="page-header">
+      <h1>Responder Dashboard</h1>
+      <p>Welcome, <span id="viewNickname">Responder</span>!</p>
+    </div>
+
+    <div id="myClaimsSection" style="margin-top:1.5rem;">
+      <h3 style="margin-top:0;">Your Active Claims</h3>
+      <p id="claimsCount" style="color:var(--gray);">Loading claims...</p>
+      <div id="claimsList"></div>
+    </div>
+
+    <p><a href="/responder/queue" style="color:var(--primary);">Go to responder queue</a> to claim more questions.</p>
+    <button id="logoutBtn" class="btn-danger" style="width:auto;">Log Out</button>
+  </div>
+
+  <script src="dashboard.js"></script>
+  <script>
+    const toggle = document.getElementById('navbarToggle');
+    const links = document.getElementById('navbarLinks');
+    if (toggle && links) {
+      toggle.addEventListener('click', () => links.classList.toggle('open'));
+    }
+
+    async function updateNavbar() {
+      const logoutBtn = document.getElementById('navLogoutBtn');
+      if (!logoutBtn) return;
+      try {
+        const resp = await fetch('/api/responder/me');
+        if (resp.ok) {
+          logoutBtn.style.display = 'inline-block';
+          logoutBtn.addEventListener('click', async () => {
+            await fetch('/api/responder/logout', { method: 'POST' });
+            window.location.href = '/';
+          });
+        } else {
+          window.location.href = '/responder/login';
+        }
+      } catch {
+        window.location.href = '/responder/login';
+      }
+    }
+    updateNavbar();
+  </script>
+</body>
+</html>

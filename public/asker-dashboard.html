@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Asker Dashboard</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="navbar-container">
+      <a href="/" class="navbar-brand">Anonymous Q&A</a>
+      <button class="navbar-toggle" id="navbarToggle">
+        <span></span><span></span><span></span>
+      </button>
+      <div class="navbar-links" id="navbarLinks">
+        <a href="/">Home</a>
+        <a href="/responder/login">Responder Login</a>
+        <a href="/responder/signup">Responder Sign Up</a>
+        <a href="/responder/queue">Responder Queue</a>
+        <button class="btn-danger" id="navLogoutBtn" style="display:none;">Log Out</button>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container">
+    <div class="page-header">
+      <h1>Asker Dashboard</h1>
+      <p>Welcome, <span id="viewNickname">Asker</span>!</p>
+    </div>
+
+    <button id="logoutBtn" class="btn-danger" style="width:auto; margin-bottom:1.5rem;">Log Out</button>
+    <p><a href="/" style="color:var(--primary);">Ask a new question</a></p>
+
+    <div id="questionsList">
+      <p style="color:var(--gray);">Loading your questions...</p>
+    </div>
+  </div>
+
+  <script src="asker-dashboard.js"></script>
+  <script>
+    const toggle = document.getElementById('navbarToggle');
+    const links = document.getElementById('navbarLinks');
+    if (toggle && links) {
+      toggle.addEventListener('click', () => links.classList.toggle('open'));
+    }
+
+    async function updateNavbar() {
+      const logoutBtn = document.getElementById('navLogoutBtn');
+      if (!logoutBtn) return;
+      try {
+        const resp = await fetch('/api/asker/me');
+        if (resp.ok) {
+          logoutBtn.style.display = 'inline-block';
+          logoutBtn.addEventListener('click', async () => {
+            await fetch('/api/asker/logout', { method: 'POST' });
+            window.location.href = '/';
+          });
+        } else {
+          window.location.href = '/asker/login';
+        }
+      } catch {
+        window.location.href = '/asker/login';
+      }
+    }
+    updateNavbar();
+  </script>
+</body>
+</html>

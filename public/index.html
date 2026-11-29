@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Anonymous Q&A</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="navbar-container">
+      <a href="/" class="navbar-brand">Anonymous Q&A</a>
+      <button class="navbar-toggle" id="navbarToggle">
+        <span></span><span></span><span></span>
+      </button>
+      <div class="navbar-links" id="navbarLinks">
+        <a href="/" class="active">Home</a>
+        <a href="/asker/login">Asker Login</a>
+        <a href="/asker/signup">Asker Sign Up</a>
+        <a href="/responder/login">Responder Login</a>
+        <a href="/responder/signup">Responder Sign Up</a>
+        <a href="/responder/queue">Responder Queue</a>
+        <button class="btn-danger" id="navLogoutBtn" style="display:none;">Log Out</button>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container">
+    <section class="hero">
+      <h1>Ask Questions Anonymously</h1>
+      <p>Get answers from verified responders. Ask anything privately — no sign-up required to ask.</p>
+    </section>
+
+    <section>
+      <h2 style="font-size:1.5rem; margin-bottom:1rem; color:var(--dark);">How It Works</h2>
+      <div class="feature-grid">
+        <div class="feature-card">
+          <div class="icon">❓</div>
+          <h3>Ask a Question</h3>
+          <p>Submit your question with category and age group. Get a private link to view answers.</p>
+        </div>
+        <div class="feature-card">
+          <div class="icon">🔒</div>
+          <h3>Private & Secure</h3>
+          <p>Your identity stays anonymous. Only people with your private link can see your question.</p>
+        </div>
+        <div class="feature-card">
+          <div class="icon">📊</div>
+          <h3>Track Your Questions</h3>
+          <p>Create an asker account to see all your questions, answers, and ratings in one dashboard.</p>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2 style="font-size:1.5rem; margin-bottom:1rem; color:var(--dark);">Get Started</h2>
+      <div class="action-grid">
+        <a href="/" class="action-card">
+          <div class="icon">✍️</div>
+          <h3>Ask a Question</h3>
+          <p>Submit a new question anonymously</p>
+        </a>
+        <a href="/asker/signup" class="action-card">
+          <div class="icon">👤</div>
+          <h3>Asker Sign Up</h3>
+          <p>Create an account to track your questions</p>
+        </a>
+        <a href="/asker/login" class="action-card">
+          <div class="icon">🔐</div>
+          <h3>Asker Login</h3>
+          <p>View your questions and answers</p>
+        </a>
+        <a href="/responder/signup" class="action-card">
+          <div class="icon">🎯</div>
+          <h3>Responder Sign Up</h3>
+          <p>Become a verified responder</p>
+        </a>
+        <a href="/responder/login" class="action-card">
+          <div class="icon">📋</div>
+          <h3>Responder Login</h3>
+          <p>Claim and answer questions</p>
+        </a>
+      </div>
+    </section>
+  </div>
+
+  <script src="app.js"></script>
+  <script>
+    // Navbar mobile toggle
+    const toggle = document.getElementById('navbarToggle');
+    const links = document.getElementById('navbarLinks');
+    if (toggle && links) {
+      toggle.addEventListener('click', () => {
+        links.classList.toggle('open');
+      });
+    }
+
+    // Update nav based on auth state
+    async function updateNavbar() {
+      const logoutBtn = document.getElementById('navLogoutBtn');
+      if (!logoutBtn) return;
+
+      // Check asker auth
+      let isAsker = false;
+      let isResponder = false;
+      try {
+        const askerResp = await fetch('/api/asker/me');
+        if (askerResp.ok) isAsker = true;
+      } catch {}
+
+      try {
+        const responderResp = await fetch('/api/responder/me');
+        if (responderResp.ok) isResponder = true;
+      } catch {}
+
+      if (isAsker || isResponder) {
+        logoutBtn.style.display = 'inline-block';
+        logoutBtn.addEventListener('click', async () => {
+          try {
+            if (isAsker) await fetch('/api/asker/logout', { method: 'POST' });
+            if (isResponder) await fetch('/api/responder/logout', { method: 'POST' });
+          } catch {}
+          window.location.href = '/';
+        });
+      } else {
+        logoutBtn.style.display = 'none';
+      }
+    }
+
+    updateNavbar();
+  </script>
+</body>
+</html>

@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Your Question</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="navbar-container">
+      <a href="/" class="navbar-brand">Anonymous Q&A</a>
+      <button class="navbar-toggle" id="navbarToggle">
+        <span></span><span></span><span></span>
+      </button>
+      <div class="navbar-links" id="navbarLinks">
+        <a href="/">Home</a>
+        <a href="/asker/login">Asker Login</a>
+        <a href="/asker/signup">Asker Sign Up</a>
+        <button class="btn-danger" id="navLogoutBtn" style="display:none;">Log Out</button>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container">
+    <div class="page-header">
+      <h1>Your Question</h1>
+      <p>This is your private page. Only you (and anyone with this link) can see it.</p>
+    </div>
+
+    <div id="loading">Loading your question...</div>
+
+    <div id="content" style="display:none;">
+      <p><strong>Category:</strong> <span id="viewCategory"></span></p>
+      <p><strong>Age group:</strong> <span id="viewAgeGroup"></span></p>
+      <p><strong>Your question:</strong></p>
+      <div id="viewQuestion" style="background:var(--light); padding:12px; border-radius:var(--radius); margin-bottom:1rem;"></div>
+      <p><strong>Status:</strong> <span id="viewStatus"></span></p>
+
+      <div id="answerSection" style="margin-top:1.5rem; padding:1rem; background:#e8f5e9; border-radius:var(--radius); display:none;">
+        <h3 style="margin-top:0; color:#2e7d32;">Answer</h3>
+        <div id="viewAnswer" style="padding:12px; background:#fff; border-radius:var(--radius); margin-bottom:1rem;"></div>
+        <p id="viewAnsweredAt" style="font-size:0.85rem; color:var(--gray); margin:0 0 1rem 0;"></p>
+
+        <div id="ratingSection" style="margin-top:1rem; padding-top:1rem; border-top:1px solid var(--border);">
+          <strong>How helpful was this answer?</strong>
+          <div style="margin-top:0.5rem;">
+            <button id="rateUp" class="btn" style="background:var(--success); color:#fff; border:none; padding:0.5rem 1rem; border-radius:var(--radius); cursor:pointer; margin-right:0.5rem;">👍 Helpful</button>
+            <button id="rateDown" class="btn" style="background:var(--danger); color:#fff; border:none; padding:0.5rem 1rem; border-radius:var(--radius); cursor:pointer;">👎 Not helpful</button>
+          </div>
+          <div id="ratingResult" style="margin-top:0.5rem; font-size:0.9rem;"></div>
+          <p id="userRating" style="font-size:0.85rem; color:var(--gray); margin-top:0.5rem;"></p>
+        </div>
+      </div>
+
+      <div id="messagingSection" style="margin-top:1.5rem; padding:1rem; background:var(--light); border-radius:var(--radius); display:none;">
+        <h3 style="margin-top:0;">Follow-up Messages</h3>
+        <div id="messagesList" style="margin-bottom:1rem; max-height:300px; overflow-y:auto; border:1px solid var(--border); padding:0.75rem; border-radius:var(--radius); background:#fff;"></div>
+        <div id="messageCount" style="font-size:0.85rem; color:var(--gray); margin-bottom:0.75rem;"></div>
+        <form id="messageForm">
+          <textarea id="messageText" rows="3" placeholder="Type a follow-up message..." required style="width:100%; padding:0.5rem; border:1px solid var(--border); border-radius:var(--radius); box-sizing:border-box;"></textarea>
+          <div style="margin-top:0.5rem;">
+            <button type="submit" id="sendMessageBtn" style="background:var(--primary); color:#fff; border:none; padding:0.5rem 1rem; border-radius:var(--radius); cursor:pointer;">Send Message</button>
+            <span id="messageError" style="color:var(--danger); margin-left:0.5rem; font-size:0.85rem;"></span>
+          </div>
+        </form>
+      </div>
+
+      <p class="token mt-2"><strong>Private link:</strong> <span class="token-link" id="viewToken"></span></p>
+    </div>
+
+    <div id="error" style="color:var(--danger); display:none;"></div>
+    <div id="authNotice" class="auth-notice" style="display:none;">
+      <strong>Log in as an asker</strong> to rate answers and send follow-up messages.
+      <a href="/asker/login">Log in</a> | <a href="/asker/signup">Sign up</a>
+    </div>
+  </div>
+
+  <script src="question.js"></script>
+  <script>
+    const toggle = document.getElementById('navbarToggle');
+    const links = document.getElementById('navbarLinks');
+    if (toggle && links) {
+      toggle.addEventListener('click', () => links.classList.toggle('open'));
+    }
+
+    async function updateNavbar() {
+      const logoutBtn = document.getElementById('navLogoutBtn');
+      if (!logoutBtn) return;
+      try {
+        const resp = await fetch('/api/asker/me');
+        if (resp.ok) {
+          logoutBtn.style.display = 'inline-block';
+          logoutBtn.addEventListener('click', async () => {
+            await fetch('/api/asker/logout', { method: 'POST' });
+            window.location.href = '/';
+          });
+        }
+      } catch {}
+    }
+    updateNavbar();
+  </script>
+</body>
+</html>

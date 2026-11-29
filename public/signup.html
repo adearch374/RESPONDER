@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Responder Sign-Up</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="navbar-container">
+      <a href="/" class="navbar-brand">Anonymous Q&A</a>
+      <button class="navbar-toggle" id="navbarToggle">
+        <span></span><span></span><span></span>
+      </button>
+      <div class="navbar-links" id="navbarLinks">
+        <a href="/">Home</a>
+        <a href="/asker/login">Asker Login</a>
+        <a href="/asker/signup">Asker Sign Up</a>
+        <a href="/responder/login">Responder Login</a>
+        <button class="btn-danger" id="navLogoutBtn" style="display:none;">Log Out</button>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container">
+    <div class="page-header">
+      <h1>Responder Sign-Up</h1>
+      <p>Create a responder account. You will appear under a random nickname like "Responder_4821".</p>
+    </div>
+
+    <form id="signupForm">
+      <label for="email">Email</label>
+      <input type="email" id="email" name="email" required placeholder="you@example.com">
+
+      <label for="password">Password</label>
+      <input type="password" id="password" name="password" required minlength="6" placeholder="At least 6 characters">
+
+      <label for="phone">Phone or alternate email (private identity check)</label>
+      <input type="text" id="phone" name="phone" placeholder="Optional - never shown publicly">
+
+      <button type="submit">Sign Up</button>
+    </form>
+
+    <div id="message"></div>
+    <p class="text-center">Already have an account? <a href="/responder/login">Log in</a></p>
+  </div>
+
+  <script src="auth.js"></script>
+  <script>
+    const toggle = document.getElementById('navbarToggle');
+    const links = document.getElementById('navbarLinks');
+    if (toggle && links) {
+      toggle.addEventListener('click', () => links.classList.toggle('open'));
+    }
+
+    async function updateNavbar() {
+      const logoutBtn = document.getElementById('navLogoutBtn');
+      if (!logoutBtn) return;
+      try {
+        const resp = await fetch('/api/responder/me');
+        if (resp.ok) {
+          logoutBtn.style.display = 'inline-block';
+          logoutBtn.addEventListener('click', async () => {
+            await fetch('/api/responder/logout', { method: 'POST' });
+            window.location.href = '/';
+          });
+        }
+      } catch {}
+    }
+    updateNavbar();
+  </script>
+</body>
+</html>
